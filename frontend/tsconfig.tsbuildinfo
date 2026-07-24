@@ -1,1 +1,1 @@
-{"root":["./src/fgflogo.tsx","./src/heropanel.tsx","./src/loginpage.tsx","./src/icons.tsx","./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/app.tsx","./src/fgflogo.tsx","./src/heropanel.tsx","./src/loginpage.tsx","./src/trendchart.tsx","./src/auth.ts","./src/data.ts","./src/detaildata.ts","./src/icons.tsx","./src/main.tsx","./src/dashboard/aipanel.tsx","./src/dashboard/dashboard.tsx","./src/dashboard/filterbar.tsx","./src/dashboard/sidebar.tsx","./src/dashboard/topbar.tsx","./src/dashboard/trendcard.tsx","./src/dashboard/trenddetail.tsx"],"version":"5.9.3"}

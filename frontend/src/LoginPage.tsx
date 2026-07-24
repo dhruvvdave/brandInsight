@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import FgfLogo from "./FgfLogo";
 import HeroPanel from "./HeroPanel";
+import { setToken } from "./auth";
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, UsersIcon } from "./icons";
 
 type Status = "idle" | "loading" | "error" | "success";
 
-export default function LoginPage() {
+export default function LoginPage({ onLogin }: { onLogin: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -32,10 +33,10 @@ export default function LoginPage() {
         return;
       }
 
-      const store = remember ? localStorage : sessionStorage;
-      store.setItem("bi_token", data.token);
+      setToken(data.token, remember);
       setStatus("success");
       setMessage(`Signed in as ${data.user.email}.`);
+      onLogin();
     } catch {
       setStatus("error");
       setMessage("Could not reach the server. Is the backend running?");
@@ -44,6 +45,9 @@ export default function LoginPage() {
 
   return (
     <div className="page">
+      <div className="watermark" aria-hidden>
+        BakeryInsight
+      </div>
       <HeroPanel />
 
       <div className="login-wrap">
@@ -53,8 +57,6 @@ export default function LoginPage() {
             <h2 className="brand-name">BakeryInsight</h2>
             <p className="brand-tagline">Smart bakery analytics. Real growth.</p>
           </div>
-
-          <hr className="divider" />
 
           <form onSubmit={handleSubmit} noValidate>
             <label className="field-label" htmlFor="email">
