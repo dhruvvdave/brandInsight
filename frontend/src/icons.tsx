@@ -297,6 +297,20 @@ export const BarChartIcon = (p: P) => (
   </svg>
 );
 
+export const LayersIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+    <path d="m2 12 10 5 10-5" />
+    <path d="m2 17 10 5 10-5" />
+  </svg>
+);
+
+export const PlayIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M7 4.5v15l12-7.5-12-7.5Z" />
+  </svg>
+);
+
 export const TargetIcon = (p: P) => (
   <svg {...base} {...p}>
     <circle cx="12" cy="12" r="7" />

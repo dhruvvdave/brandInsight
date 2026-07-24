@@ -1,11 +1,6 @@
 import type { Trend } from "../data";
-import TrendChart from "../TrendChart";
-import {
-  InfoIcon,
-  SparklesIcon,
-  TrendDownIcon,
-  TrendUpIcon,
-} from "../icons";
+import SourceBreakdown from "../SourceBreakdown";
+import { SparklesIcon, TrendDownIcon, TrendUpIcon } from "../icons";
 
 const STATUS_CLASS: Record<Trend["status"], string> = {
   "High Potential": "badge-green",
@@ -50,7 +45,7 @@ export default function TrendCard({ trend, rank, selected, onSelect, onExplain }
         <span>{trend.emoji}</span>
       </div>
 
-      <h3 className="tcard-name">{trend.name}</h3>
+      <h3 className="tcard-name">Trend {trend.id}</h3>
       <p className="tcard-desc">{trend.description}</p>
 
       <div className="tcard-metrics">
@@ -73,14 +68,9 @@ export default function TrendCard({ trend, rank, selected, onSelect, onExplain }
         </div>
       </div>
 
-      <div className="tcard-chart">
-        <div className="tcard-chart-head">
-          <span className="tcard-chart-title">
-            Interest Over Time <InfoIcon width={13} height={13} />
-          </span>
-          <span className="tcard-momentum">{trend.momentum}</span>
-        </div>
-        <TrendChart current={trend.current} avg={trend.avg} variant="mini" />
+      <div className="tcard-sources">
+        <div className="tcard-sources-title">Where the data comes from</div>
+        <SourceBreakdown data={trend.sources} />
       </div>
 
       <button

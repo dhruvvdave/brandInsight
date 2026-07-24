@@ -1,10 +1,51 @@
 export type Status = "High Potential" | "Emerging" | "Maturing" | "Saturated";
 export type SatLevel = "Low" | "Medium" | "High" | "Very High";
+export type Region = "Local" | "National" | "Global";
+
+export const REGIONS: Region[] = ["Local", "National", "Global"];
+
+export type TrendType =
+  | "Flavour Trends"
+  | "Consumer Trends"
+  | "Cultural Trends"
+  | "Visual Trends"
+  | "Product Trends"
+  | "Business Trends";
+
+export const TREND_TYPES: TrendType[] = [
+  "Flavour Trends",
+  "Consumer Trends",
+  "Cultural Trends",
+  "Visual Trends",
+  "Product Trends",
+  "Business Trends",
+];
+
+/** Data-source palette — fixed color per source (validated categorical set). */
+export const SOURCE_COLORS: Record<string, string> = {
+  "Google Trends": "#2a78d6",
+  TikTok: "#eb6834",
+  Reddit: "#1baf7a",
+  Instagram: "#eda100",
+  Pinterest: "#e87ba4",
+  YouTube: "#008300",
+  "News Blogs": "#4a3aa7",
+  Mintel: "#e34948",
+  Retail: "#0f9aa8",
+};
+
+export interface SourceSlice {
+  name: string;
+  value: number; // percent, slices sum to 100
+}
 
 export interface Trend {
   id: number;
   name: string;
   emoji: string;
+  region: Region;
+  trendType: TrendType;
+  sources: SourceSlice[];
   status: Status;
   description: string;
   growth: number; // percentage, can be negative
@@ -32,6 +73,15 @@ export const TRENDS: Trend[] = [
     id: 1,
     name: "Dubai Chocolate",
     emoji: "🍫",
+    region: "Global",
+    trendType: "Flavour Trends",
+    sources: [
+      { name: "TikTok", value: 34 },
+      { name: "Instagram", value: 22 },
+      { name: "Google Trends", value: 18 },
+      { name: "YouTube", value: 14 },
+      { name: "Pinterest", value: 12 },
+    ],
     status: "High Potential",
     description:
       "Pistachio-and-kataifi filled chocolate bars driving viral demand across markets.",
@@ -48,6 +98,15 @@ export const TRENDS: Trend[] = [
     id: 2,
     name: "Croissant Bites",
     emoji: "🥐",
+    region: "Global",
+    trendType: "Product Trends",
+    sources: [
+      { name: "Instagram", value: 28 },
+      { name: "TikTok", value: 24 },
+      { name: "Pinterest", value: 20 },
+      { name: "Google Trends", value: 16 },
+      { name: "News Blogs", value: 12 },
+    ],
     status: "High Potential",
     description:
       "Bite-sized croissant innovations with sweet and savory fillings.",
@@ -64,6 +123,15 @@ export const TRENDS: Trend[] = [
     id: 3,
     name: "Protein Bakery",
     emoji: "🍪",
+    region: "National",
+    trendType: "Consumer Trends",
+    sources: [
+      { name: "Google Trends", value: 26 },
+      { name: "Reddit", value: 22 },
+      { name: "Mintel", value: 20 },
+      { name: "News Blogs", value: 18 },
+      { name: "YouTube", value: 14 },
+    ],
     status: "Emerging",
     description: "High-protein baked goods for health-conscious consumers.",
     growth: 42.7,
@@ -79,6 +147,15 @@ export const TRENDS: Trend[] = [
     id: 4,
     name: "Sourdough Snacking",
     emoji: "🍞",
+    region: "National",
+    trendType: "Cultural Trends",
+    sources: [
+      { name: "Reddit", value: 30 },
+      { name: "Google Trends", value: 22 },
+      { name: "Pinterest", value: 18 },
+      { name: "Instagram", value: 16 },
+      { name: "Retail", value: 14 },
+    ],
     status: "Emerging",
     description: "Sourdough-based snacks and on-the-go options.",
     growth: 31.2,
@@ -94,6 +171,15 @@ export const TRENDS: Trend[] = [
     id: 5,
     name: "Mini Desserts",
     emoji: "🧁",
+    region: "Local",
+    trendType: "Visual Trends",
+    sources: [
+      { name: "Pinterest", value: 30 },
+      { name: "Instagram", value: 24 },
+      { name: "TikTok", value: 20 },
+      { name: "YouTube", value: 16 },
+      { name: "Retail", value: 10 },
+    ],
     status: "Maturing",
     description: "Indulgent mini-sized desserts for any occasion.",
     growth: 12.6,
@@ -109,6 +195,15 @@ export const TRENDS: Trend[] = [
     id: 6,
     name: "Clean Label Treats",
     emoji: "🍪",
+    region: "Local",
+    trendType: "Business Trends",
+    sources: [
+      { name: "Mintel", value: 28 },
+      { name: "Retail", value: 24 },
+      { name: "News Blogs", value: 20 },
+      { name: "Google Trends", value: 16 },
+      { name: "Reddit", value: 12 },
+    ],
     status: "Saturated",
     description: "Simple ingredients and transparent labeling baked goods.",
     growth: -4.8,

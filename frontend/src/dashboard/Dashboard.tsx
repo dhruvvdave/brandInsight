@@ -1,9 +1,22 @@
 import { useState } from "react";
-import { TRENDS } from "../data";
+import {
+  REGIONS,
+  TRENDS,
+  TREND_TYPES,
+  type Region,
+  type TrendType,
+} from "../data";
 import { getDisplayName, getInitials, getUserEmail } from "../auth";
-import { ActivityIcon, DownloadIcon, RefreshIcon } from "../icons";
+import {
+  ActivityIcon,
+  CalendarIcon,
+  DownloadIcon,
+  GlobeIcon,
+  PlayIcon,
+  RefreshIcon,
+  TagIcon,
+} from "../icons";
 import AiPanel from "./AiPanel";
-import FilterBar from "./FilterBar";
 import Topbar from "./Topbar";
 import TrendCard from "./TrendCard";
 import TrendDetail from "./TrendDetail";
@@ -12,9 +25,24 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(TRENDS[0].id);
   const [detailId, setDetailId] = useState<number | null>(null); // null = overview
+  const [analyzing, setAnalyzing] = useState(false);
+  const [updatedLabel, setUpdatedLabel] = useState("15 minutes ago");
+  const [region, setRegion] = useState<Region>("Global");
+  const [types, setTypes] = useState<Set<TrendType>>(new Set(TREND_TYPES));
+
+  const toggleType = (t: TrendType) =>
+    setTypes((prev) => {
+      const next = new Set(prev);
+      next.has(t) ? next.delete(t) : next.add(t);
+      // never allow an empty selection — re-select all instead
+      return next.size ? next : new Set(TREND_TYPES);
+    });
 
   const selected = TRENDS.find((t) => t.id === selectedId) ?? TRENDS[0];
   const detailTrend = TRENDS.find((t) => t.id === detailId) ?? null;
+  const visibleTrends = TRENDS.filter(
+    (t) => t.region === region && types.has(t.trendType)
+  );
 
   const userName = getDisplayName();
   const userEmail = getUserEmail() ?? "";
@@ -30,6 +58,15 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
     setDetailId(id);
     // jump back to the top of the scroll area on navigation
     document.querySelector(".dash-main")?.scrollTo({ top: 0 });
+  };
+
+  const runAnalysis = () => {
+    if (analyzing) return;
+    setAnalyzing(true);
+    window.setTimeout(() => {
+      setAnalyzing(false);
+      setUpdatedLabel("just now");
+    }, 1400);
   };
 
   return (
@@ -64,35 +101,93 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
                 </p>
               </div>
             </div>
-            <button className="export-btn">
-              <DownloadIcon width={18} height={18} /> Export Report
-            </button>
+            <div className="page-head-actions">
+              <div className="action-row">
+                <button className="export-btn">
+                  <DownloadIcon width={18} height={18} /> Export Report
+                </button>
+                <button className="run-btn" onClick={runAnalysis} disabled={analyzing}>
+                  <PlayIcon width={18} height={18} />
+                  {analyzing ? "Analyzing…" : "Run Analysis Manually"}
+                </button>
+              </div>
+              <span className="run-note">
+                <CalendarIcon width={14} height={14} />
+                {analyzing
+                  ? "Refreshing all sources…"
+                  : "Updates automatically every day — or run it now"}
+              </span>
+            </div>
           </div>
 
-          <FilterBar />
+          {/* Region filter */}
+          <div className="region-filter">
+            <span className="region-key">
+              <GlobeIcon width={18} height={18} /> Region
+            </span>
+            <div className="region-options">
+              {REGIONS.map((r) => (
+                <button
+                  key={r}
+                  className={`region-pill ${r === region ? "region-pill-active" : ""}`}
+                  onClick={() => setRegion(r)}
+                >
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Trend type filter (multi-select) */}
+          <div className="region-filter type-filter">
+            <span className="region-key">
+              <TagIcon width={18} height={18} /> Trend Types
+            </span>
+            <div className="type-chips">
+              {TREND_TYPES.map((t) => (
+                <button
+                  key={t}
+                  className={`type-chip ${types.has(t) ? "type-chip-active" : ""}`}
+                  onClick={() => toggleType(t)}
+                  aria-pressed={types.has(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="cards-header">
             <h2>Trending Now</h2>
-            <span className="cards-hint">Scroll horizontally to explore →</span>
+            <span className="cards-hint">
+              {visibleTrends.length} {region} trends
+            </span>
           </div>
 
-          {/* Horizontal-only card rail */}
-          <div className="card-rail" role="list">
-            {TRENDS.map((trend, i) => (
-              <div role="listitem" key={trend.id}>
+          {/* Two-per-row grid */}
+          {visibleTrends.length ? (
+            <div className="card-grid">
+              {visibleTrends.map((trend, i) => (
                 <TrendCard
+                  key={trend.id}
                   trend={trend}
                   rank={i + 1}
                   selected={trend.id === selectedId}
                   onSelect={() => openDetail(trend.id)}
                   onExplain={() => openAiFor(trend.id)}
                 />
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              No {region} trends match the selected types. Try enabling more trend
+              types or switching region.
+            </div>
+          )}
 
           <div className="dash-footer">
-            <RefreshIcon width={15} height={15} /> Data updated 15 minutes ago
+            <RefreshIcon width={15} height={15} /> Data updated {updatedLabel} · refreshes
+            daily
           </div>
         </main>
         )}
