@@ -25,7 +25,7 @@ export default function Topbar({
     <header className="topbar">
       <div className="topbar-left">
         <FgfLogo size={36} />
-        <span className="topbar-brand">BakeryInsight</span>
+        <span className="topbar-brand">Forge</span>
       </div>
 
       <div className="topbar-right">

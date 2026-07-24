@@ -15,9 +15,14 @@ const STATUS_CLASS: Record<Trend["status"], string> = {
   Saturated: "badge-red",
 };
 
-function ProductCard({ item }: { item: ProductIdea }) {
+function ProductCard({ item, onOpen }: { item: ProductIdea; onOpen: () => void }) {
   return (
-    <article className="product-card">
+    <article
+      className="product-card"
+      onClick={onOpen}
+      tabIndex={0}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onOpen()}
+    >
       <div className="product-thumb" aria-hidden>
         {item.emoji}
       </div>
@@ -32,9 +37,10 @@ interface Props {
   trend: Trend;
   onBack: () => void;
   onExplain: () => void;
+  onOpenProduct: (item: ProductIdea) => void;
 }
 
-export default function TrendDetail({ trend, onBack, onExplain }: Props) {
+export default function TrendDetail({ trend, onBack, onExplain, onOpenProduct }: Props) {
   const extensions = buildExtensions(trend);
   const innovations = buildInnovations(trend);
 
@@ -49,9 +55,6 @@ export default function TrendDetail({ trend, onBack, onExplain }: Props) {
       {/* Header */}
       <div className="detail-head">
         <div className="detail-head-left">
-          <div className="detail-thumb" aria-hidden>
-            {trend.emoji}
-          </div>
           <div>
             <div className="detail-title-row">
               <h1>{trend.name}</h1>
@@ -61,6 +64,14 @@ export default function TrendDetail({ trend, onBack, onExplain }: Props) {
               <span className="detail-type-tag">{trend.trendType}</span>
             </div>
             <p className="detail-desc">{trend.description}</p>
+            <div className="detail-flavours">
+              <span className="flavours-label">Flavours:</span>
+              {trend.flavours.map((f) => (
+                <span className="flavour-chip" key={f}>
+                  {f}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
         <div className="detail-actions">
@@ -89,7 +100,7 @@ export default function TrendDetail({ trend, onBack, onExplain }: Props) {
         </div>
         <div className="product-rail">
           {extensions.map((item) => (
-            <ProductCard key={item.name} item={item} />
+            <ProductCard key={item.name} item={item} onOpen={() => onOpenProduct(item)} />
           ))}
         </div>
       </section>
@@ -107,7 +118,7 @@ export default function TrendDetail({ trend, onBack, onExplain }: Props) {
         </div>
         <div className="product-rail">
           {innovations.map((item) => (
-            <ProductCard key={item.name} item={item} />
+            <ProductCard key={item.name} item={item} onOpen={() => onOpenProduct(item)} />
           ))}
         </div>
       </section>

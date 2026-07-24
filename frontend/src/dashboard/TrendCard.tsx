@@ -41,12 +41,19 @@ export default function TrendCard({ trend, rank, selected, onSelect, onExplain }
         </span>
       </div>
 
-      <div className="tcard-thumb" aria-hidden>
-        <span>{trend.emoji}</span>
-      </div>
-
-      <h3 className="tcard-name">Trend {trend.id}</h3>
+      <h3 className="tcard-name">{trend.name}</h3>
       <p className="tcard-desc">{trend.description}</p>
+
+      <div className="tcard-flavours">
+        {trend.flavours.slice(0, 5).map((f) => (
+          <span className="flavour-chip" key={f}>
+            {f}
+          </span>
+        ))}
+        {trend.flavours.length > 5 && (
+          <span className="flavour-more">+{trend.flavours.length - 5} more</span>
+        )}
+      </div>
 
       <div className="tcard-metrics">
         <div>

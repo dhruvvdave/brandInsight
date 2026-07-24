@@ -46,7 +46,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
   return (
     <div className="page">
       <div className="watermark" aria-hidden>
-        BakeryInsight
+        Forge
       </div>
       <HeroPanel />
 
@@ -54,7 +54,7 @@ export default function LoginPage({ onLogin }: { onLogin: () => void }) {
         <div className="login-card">
           <div className="brand">
             <FgfLogo size={92} />
-            <h2 className="brand-name">BakeryInsight</h2>
+            <h2 className="brand-name">Forge</h2>
             <p className="brand-tagline">Smart bakery analytics. Real growth.</p>
           </div>
 

@@ -16,7 +16,9 @@ import {
   RefreshIcon,
   TagIcon,
 } from "../icons";
+import type { ProductIdea } from "../productData";
 import AiPanel from "./AiPanel";
+import ProductDetail from "./ProductDetail";
 import Topbar from "./Topbar";
 import TrendCard from "./TrendCard";
 import TrendDetail from "./TrendDetail";
@@ -25,6 +27,9 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [aiOpen, setAiOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(TRENDS[0].id);
   const [detailId, setDetailId] = useState<number | null>(null); // null = overview
+  const [product, setProduct] = useState<{ item: ProductIdea; trendName: string } | null>(
+    null
+  );
   const [analyzing, setAnalyzing] = useState(false);
   const [updatedLabel, setUpdatedLabel] = useState("15 minutes ago");
   const [region, setRegion] = useState<Region>("Global");
@@ -40,9 +45,15 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
 
   const selected = TRENDS.find((t) => t.id === selectedId) ?? TRENDS[0];
   const detailTrend = TRENDS.find((t) => t.id === detailId) ?? null;
-  const visibleTrends = TRENDS.filter(
-    (t) => t.region === region && types.has(t.trendType)
-  );
+  // Region has no real data, so it only re-orders the list (different trends on
+  // top per region) rather than filtering. Type chips are the real filter.
+  const REGION_SEED: Record<Region, number> = { Global: 1, National: 2, Local: 3 };
+  const orderKey = (id: number, seed: number) => (id * 97 + seed * 43) % 101;
+  const visibleTrends = TRENDS.filter((t) => types.has(t.trendType))
+    .slice()
+    .sort(
+      (a, b) => orderKey(a.id, REGION_SEED[region]) - orderKey(b.id, REGION_SEED[region])
+    );
 
   const userName = getDisplayName();
   const userEmail = getUserEmail() ?? "";
@@ -53,11 +64,18 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
     setAiOpen(true);
   };
 
+  const scrollTop = () => document.querySelector(".dash-main")?.scrollTo({ top: 0 });
+
   const openDetail = (id: number) => {
     setSelectedId(id);
     setDetailId(id);
-    // jump back to the top of the scroll area on navigation
-    document.querySelector(".dash-main")?.scrollTo({ top: 0 });
+    setProduct(null);
+    scrollTop();
+  };
+
+  const openProduct = (item: ProductIdea) => {
+    if (detailTrend) setProduct({ item, trendName: detailTrend.name });
+    scrollTop();
   };
 
   const runAnalysis = () => {
@@ -80,11 +98,22 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
       />
 
       <div className="dash-body">
-        {detailTrend ? (
+        {product ? (
+          <ProductDetail
+            item={product.item}
+            trendName={product.trendName}
+            onBackToTrend={() => setProduct(null)}
+            onBackToDashboard={() => {
+              setProduct(null);
+              setDetailId(null);
+            }}
+          />
+        ) : detailTrend ? (
           <TrendDetail
             trend={detailTrend}
             onBack={() => setDetailId(null)}
             onExplain={() => openAiFor(detailTrend.id)}
+            onOpenProduct={openProduct}
           />
         ) : (
         <main className="dash-main">
@@ -160,7 +189,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="cards-header">
             <h2>Trending Now</h2>
             <span className="cards-hint">
-              {visibleTrends.length} {region} trends
+              {visibleTrends.length} trends · ordered for {region}
             </span>
           </div>
 
@@ -180,8 +209,8 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           ) : (
             <div className="empty-state">
-              No {region} trends match the selected types. Try enabling more trend
-              types or switching region.
+              No trends match the selected types. Enable more trend types to see
+              results.
             </div>
           )}
 

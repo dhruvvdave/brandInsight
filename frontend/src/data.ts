@@ -43,176 +43,215 @@ export interface Trend {
   id: number;
   name: string;
   emoji: string;
-  region: Region;
   trendType: TrendType;
+  flavours: string[];
   sources: SourceSlice[];
   status: Status;
-  description: string;
-  growth: number; // percentage, can be negative
+  description: string; // consumer insight
+  growth: number; // percentage
   saturation: number; // 0-100
   satLevel: SatLevel;
-  momentum: string;
-  current: number[]; // interest-over-time series 0-100
-  avg: number[];
   insight: string; // AI explanation
 }
 
-// Jagged rising / declining series generators (deterministic, no randomness).
-const rising = [14, 22, 20, 30, 34, 45, 40, 52, 48, 58, 55, 66, 62, 74, 70, 82, 78, 90, 88, 100];
-const risingMid = [20, 26, 24, 31, 29, 38, 42, 39, 47, 44, 52, 55, 51, 60, 58, 66, 63, 71, 74, 80];
-const risingSoft = [30, 34, 32, 38, 41, 37, 44, 48, 45, 50, 47, 54, 52, 58, 55, 61, 59, 64, 62, 68];
-const plateau = [44, 48, 46, 52, 55, 51, 57, 54, 58, 55, 60, 57, 59, 56, 61, 58, 60, 57, 62, 59];
-const declining = [70, 74, 68, 72, 65, 60, 63, 55, 58, 50, 52, 46, 48, 42, 45, 40, 43, 38, 41, 36];
+type TrendSeed = Omit<Trend, "id" | "insight">;
 
-const avgFlat = [24, 25, 24, 26, 27, 28, 27, 26, 28, 30, 29, 30, 31, 33, 34, 33, 35, 37, 40, 42];
-const avgMid = [34, 35, 34, 36, 37, 36, 38, 39, 38, 40, 41, 40, 42, 43, 42, 44, 45, 44, 46, 47];
-const avgHigh = [72, 70, 68, 66, 64, 62, 60, 58, 56, 54, 52, 50, 49, 48, 47, 46, 45, 44, 43, 42];
-
-export const TRENDS: Trend[] = [
+const SEEDS: TrendSeed[] = [
   {
-    id: 1,
-    name: "Dubai Chocolate",
-    emoji: "🍫",
-    region: "Global",
-    trendType: "Flavour Trends",
-    sources: [
-      { name: "TikTok", value: 34 },
-      { name: "Instagram", value: 22 },
-      { name: "Google Trends", value: 18 },
-      { name: "YouTube", value: 14 },
-      { name: "Pinterest", value: 12 },
-    ],
+    name: "Wellness & Functional Nutrition",
+    emoji: "🌱",
+    trendType: "Consumer Trends",
     status: "High Potential",
-    description:
-      "Pistachio-and-kataifi filled chocolate bars driving viral demand across markets.",
-    growth: 72.3,
-    saturation: 24,
+    growth: 58.3,
+    saturation: 34,
     satLevel: "Low",
-    momentum: "Strong Momentum",
-    current: rising,
-    avg: avgFlat,
-    insight:
-      "Dubai Chocolate shows the strongest signal in the portfolio: +72.3% interest growth against just 24% market saturation. The gap between current trend and the 12-month average is widening every quarter — a classic breakout pattern. Low saturation means shelf space is still open; recommend fast-tracking a pistachio-kataifi SKU before mass-market entrants close the window.",
+    description:
+      "Consumers increasingly expect food to deliver a benefit — protein, energy, digestive health, or clean ingredients — not just taste.",
+    flavours: ["Turmeric", "Golden Spice", "Seeded Grains", "Chickpea", "Pea Protein", "Ancient Grains"],
+    sources: [
+      { name: "Mintel", value: 30 },
+      { name: "Google Trends", value: 22 },
+      { name: "News Blogs", value: 18 },
+      { name: "Reddit", value: 16 },
+      { name: "Retail", value: 14 },
+    ],
   },
   {
-    id: 2,
-    name: "Croissant Bites",
-    emoji: "🥐",
-    region: "Global",
-    trendType: "Product Trends",
+    name: "Little Treat Culture",
+    emoji: "🧁",
+    trendType: "Consumer Trends",
+    status: "High Potential",
+    growth: 64.1,
+    saturation: 29,
+    satLevel: "Low",
+    description:
+      "Shoppers are cutting back on big luxuries but still want affordable moments of joy and indulgence.",
+    flavours: ["Brown Butter", "Salted Caramel", "Churro", "Horchata", "Tres Leches", "Honey Butter"],
     sources: [
+      { name: "TikTok", value: 38 },
       { name: "Instagram", value: 28 },
+      { name: "Pinterest", value: 18 },
+      { name: "YouTube", value: 16 },
+    ],
+  },
+  {
+    name: "Global Discovery",
+    emoji: "🌏",
+    trendType: "Consumer Trends",
+    status: "High Potential",
+    growth: 52.7,
+    saturation: 31,
+    satLevel: "Low",
+    description:
+      "Consumers actively seek flavours from other cultures and treat food as a way to explore the world.",
+    flavours: ["Yuzu", "Miso", "Gochujang", "Za'atar", "Ube", "Pandan", "Hojicha", "Matcha", "Tahini"],
+    sources: [
+      { name: "TikTok", value: 26 },
+      { name: "Instagram", value: 20 },
+      { name: "Google Trends", value: 18 },
+      { name: "YouTube", value: 16 },
+      { name: "Reddit", value: 12 },
+      { name: "Pinterest", value: 8 },
+    ],
+  },
+  {
+    name: "Cultural Mainstreaming",
+    emoji: "🥢",
+    trendType: "Cultural Trends",
+    status: "Emerging",
+    growth: 46.2,
+    saturation: 42,
+    satLevel: "Medium",
+    description:
+      "Global flavours are no longer niche — they're becoming everyday choices for mainstream North American consumers.",
+    flavours: ["Pandan Coconut", "Bubble Tea", "Vietnamese Coffee", "Chai", "Lychee", "Piloncillo"],
+    sources: [
+      { name: "Retail", value: 28 },
+      { name: "Google Trends", value: 24 },
+      { name: "News Blogs", value: 20 },
+      { name: "Mintel", value: 16 },
+      { name: "Instagram", value: 12 },
+    ],
+  },
+  {
+    name: "Newstalgia",
+    emoji: "🍮",
+    trendType: "Consumer Trends",
+    status: "Emerging",
+    growth: 38.9,
+    saturation: 45,
+    satLevel: "Medium",
+    description:
+      "Consumers want nostalgic comfort foods with a modern twist rather than completely unfamiliar products.",
+    flavours: ["Sticky Toffee", "Butterscotch", "Banana Cream", "Peach Cobbler", "Butter Pecan", "Vanilla Latte"],
+    sources: [
+      { name: "Pinterest", value: 30 },
+      { name: "News Blogs", value: 24 },
+      { name: "Google Trends", value: 20 },
+      { name: "Instagram", value: 16 },
+      { name: "Reddit", value: 10 },
+    ],
+  },
+  {
+    name: "Experience & Shareability",
+    emoji: "📸",
+    trendType: "Visual Trends",
+    status: "High Potential",
+    growth: 55.6,
+    saturation: 33,
+    satLevel: "Low",
+    description:
+      "Visual appeal, texture, and uniqueness drive purchases and social engagement as much as flavour.",
+    flavours: ["Ube", "Dragon Fruit", "Rose Lychee", "Bubble Tea", "Sculpted Bread Concepts"],
+    sources: [
+      { name: "Instagram", value: 34 },
+      { name: "TikTok", value: 30 },
+      { name: "Pinterest", value: 22 },
+      { name: "YouTube", value: 14 },
+    ],
+  },
+  {
+    name: "Premiumization",
+    emoji: "💎",
+    trendType: "Business Trends",
+    status: "Maturing",
+    growth: 22.4,
+    saturation: 61,
+    satLevel: "High",
+    description:
+      "Consumers will pay more when a product feels artisanal, sophisticated, or elevated.",
+    flavours: ["Brown Butter", "Miso Caramel", "Yuzu Citrus", "Tahini", "Pistachio", "Hojicha"],
+    sources: [
+      { name: "Mintel", value: 34 },
+      { name: "Retail", value: 26 },
+      { name: "News Blogs", value: 22 },
+      { name: "Google Trends", value: 18 },
+    ],
+  },
+  {
+    name: "Sweet Meets Savory",
+    emoji: "🍯",
+    trendType: "Flavour Trends",
+    status: "Emerging",
+    growth: 41.8,
+    saturation: 39,
+    satLevel: "Low",
+    description:
+      "Consumers increasingly enjoy flavour combinations that blur traditional sweet-and-savoury category rules.",
+    flavours: ["Miso Caramel", "Hot Honey", "Chili Honey", "Gochujang Sweet Heat", "Mocha Hatch Chili"],
+    sources: [
+      { name: "Reddit", value: 28 },
       { name: "TikTok", value: 24 },
-      { name: "Pinterest", value: 20 },
+      { name: "YouTube", value: 20 },
       { name: "Google Trends", value: 16 },
       { name: "News Blogs", value: 12 },
     ],
-    status: "High Potential",
-    description:
-      "Bite-sized croissant innovations with sweet and savory fillings.",
-    growth: 68.4,
-    saturation: 28,
-    satLevel: "Low",
-    momentum: "Strong Momentum",
-    current: risingMid,
-    avg: avgFlat,
-    insight:
-      "Croissant Bites pair high growth (+68.4%) with low saturation (28%). Snackable formats over-index with younger, on-the-go shoppers. The savory variant is under-served — a strong candidate for a fast follow.",
   },
   {
-    id: 3,
-    name: "Protein Bakery",
-    emoji: "🍪",
-    region: "National",
-    trendType: "Consumer Trends",
-    sources: [
-      { name: "Google Trends", value: 26 },
-      { name: "Reddit", value: 22 },
-      { name: "Mintel", value: 20 },
-      { name: "News Blogs", value: 18 },
-      { name: "YouTube", value: 14 },
-    ],
+    name: "Sensory & Texture Exploration",
+    emoji: "🫧",
+    trendType: "Product Trends",
     status: "Emerging",
-    description: "High-protein baked goods for health-conscious consumers.",
-    growth: 42.7,
-    saturation: 35,
-    satLevel: "Low",
-    momentum: "Building Momentum",
-    current: risingSoft,
-    avg: avgMid,
-    insight:
-      "Protein Bakery is climbing steadily (+42.7%) with room to grow at 35% saturation. Demand is anchored by functional-nutrition shoppers. Clear-claim packaging (grams of protein front-of-pack) is the biggest conversion lever here.",
-  },
-  {
-    id: 4,
-    name: "Sourdough Snacking",
-    emoji: "🍞",
-    region: "National",
-    trendType: "Cultural Trends",
-    sources: [
-      { name: "Reddit", value: 30 },
-      { name: "Google Trends", value: 22 },
-      { name: "Pinterest", value: 18 },
-      { name: "Instagram", value: 16 },
-      { name: "Retail", value: 14 },
-    ],
-    status: "Emerging",
-    description: "Sourdough-based snacks and on-the-go options.",
-    growth: 31.2,
-    saturation: 41,
+    growth: 35.5,
+    saturation: 44,
     satLevel: "Medium",
-    momentum: "Building Momentum",
-    current: risingSoft,
-    avg: avgMid,
-    insight:
-      "Sourdough Snacking grows at +31.2% but saturation is climbing toward the mid-40s. The window is still open, though differentiation (flavor, gut-health claims) matters more here than in lower-saturation categories.",
+    description:
+      "Consumers are seeking richer eating experiences through texture and mouthfeel, not flavour alone.",
+    flavours: ["Bubble Tea", "Whipped Toppings", "Crunchy Seed Toppers", "Filled Formats"],
+    sources: [
+      { name: "TikTok", value: 40 },
+      { name: "YouTube", value: 24 },
+      { name: "Instagram", value: 20 },
+      { name: "Reddit", value: 16 },
+    ],
   },
   {
-    id: 5,
-    name: "Mini Desserts",
-    emoji: "🧁",
-    region: "Local",
-    trendType: "Visual Trends",
+    name: "Story-Driven Foods",
+    emoji: "📖",
+    trendType: "Business Trends",
+    status: "Maturing",
+    growth: 19.7,
+    saturation: 57,
+    satLevel: "High",
+    description:
+      "Consumers connect with foods that carry heritage, authenticity, and a compelling cultural backstory.",
+    flavours: ["Sourdough", "Heirloom Wheat", "Chai", "Ube", "Matcha", "Pandan", "Bao", "Brioche"],
     sources: [
-      { name: "Pinterest", value: 30 },
-      { name: "Instagram", value: 24 },
-      { name: "TikTok", value: 20 },
-      { name: "YouTube", value: 16 },
+      { name: "News Blogs", value: 30 },
+      { name: "Reddit", value: 24 },
+      { name: "Mintel", value: 20 },
+      { name: "Google Trends", value: 16 },
       { name: "Retail", value: 10 },
     ],
-    status: "Maturing",
-    description: "Indulgent mini-sized desserts for any occasion.",
-    growth: 12.6,
-    saturation: 62,
-    satLevel: "High",
-    momentum: "Slowing",
-    current: plateau,
-    avg: avgMid,
-    insight:
-      "Mini Desserts are maturing: +12.6% growth against 62% saturation. The category is crowded, so incremental gains now come from premiumization and seasonal LTOs rather than net-new distribution.",
-  },
-  {
-    id: 6,
-    name: "Clean Label Treats",
-    emoji: "🍪",
-    region: "Local",
-    trendType: "Business Trends",
-    sources: [
-      { name: "Mintel", value: 28 },
-      { name: "Retail", value: 24 },
-      { name: "News Blogs", value: 20 },
-      { name: "Google Trends", value: 16 },
-      { name: "Reddit", value: 12 },
-    ],
-    status: "Saturated",
-    description: "Simple ingredients and transparent labeling baked goods.",
-    growth: -4.8,
-    saturation: 78,
-    satLevel: "Very High",
-    momentum: "Declining",
-    current: declining,
-    avg: avgHigh,
-    insight:
-      "Clean Label Treats have peaked: interest is down 4.8% and saturation sits at 78%. The 12-month average now runs above the current trend — a sign the category is contracting. Recommend harvesting margin rather than investing in new capacity.",
   },
 ];
+
+export const TRENDS: Trend[] = SEEDS.map((s, i) => ({
+  id: i + 1,
+  ...s,
+  insight:
+    `${s.name} is ${s.status.toLowerCase()} with ${s.satLevel.toLowerCase()} market ` +
+    `saturation and ${s.growth >= 0 ? "+" : ""}${s.growth}% interest growth. ${s.description} ` +
+    `For FGF, the fastest route to value is applying the strongest flavours here ` +
+    `(${s.flavours.slice(0, 3).join(", ")}) to existing lines before committing to net-new innovation.`,
+}));

@@ -297,6 +297,35 @@ export const BarChartIcon = (p: P) => (
   </svg>
 );
 
+export const TruckIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M1 4h14v11H1z" />
+    <path d="M15 8h4l3 3v4h-7" />
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="18" r="2" />
+  </svg>
+);
+
+export const ShieldIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+);
+
+export const ClockIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+export const HeartIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 20s-7-4.5-9.5-9A5 5 0 0 1 12 5a5 5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9Z" />
+  </svg>
+);
+
 export const LayersIcon = (p: P) => (
   <svg {...base} {...p}>
     <path d="M12 2 2 7l10 5 10-5-10-5Z" />
