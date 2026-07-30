@@ -29,6 +29,16 @@ function ProductCard({ item, onOpen }: { item: ProductIdea; onOpen: () => void }
       <span className="product-tag">{item.tag}</span>
       <h3 className="product-name">{item.name}</h3>
       <p className="product-desc">{item.desc}</p>
+      <div className="product-ingredients">
+        <span className="ingredients-label">Ingredients</span>
+        <div className="ingredient-chips">
+          {item.ingredients.map((ing) => (
+            <span className="ingredient-chip" key={ing}>
+              {ing}
+            </span>
+          ))}
+        </div>
+      </div>
     </article>
   );
 }

@@ -48,7 +48,13 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
   // Region has no real data, so it only re-orders the list (different trends on
   // top per region) rather than filtering. Type chips are the real filter.
   const REGION_SEED: Record<Region, number> = { Global: 1, National: 2, Local: 3 };
-  const orderKey = (id: number, seed: number) => (id * 97 + seed * 43) % 101;
+  // Bit-mixing hash so each region produces a genuinely different permutation.
+  const orderKey = (id: number, seed: number) => {
+    let h = (Math.imul(id, 2654435761) ^ Math.imul(seed, 40503)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0;
+    h ^= h >>> 13;
+    return h >>> 0;
+  };
   const visibleTrends = TRENDS.filter((t) => types.has(t.trendType))
     .slice()
     .sort(

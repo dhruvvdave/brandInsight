@@ -32,7 +32,7 @@ export default function ProductDetail({
   onBackToTrend,
   onBackToDashboard,
 }: Props) {
-  const sections = buildFeasibility(item.name);
+  const sections = buildFeasibility(item);
 
   return (
     <main className="dash-main detail">
@@ -53,6 +53,14 @@ export default function ProductDetail({
               <span className="status-badge badge-green-soft">{item.tag}</span>
             </div>
             <p className="detail-desc">{item.desc}</p>
+            <div className="detail-flavours">
+              <span className="flavours-label">Ingredients:</span>
+              {item.ingredients.map((ing) => (
+                <span className="flavour-chip" key={ing}>
+                  {ing}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
